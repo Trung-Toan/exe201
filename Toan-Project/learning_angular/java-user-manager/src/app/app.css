@@ -1,0 +1,53 @@
+/* Container chính */
+:host {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    height: 100%;
+    background: #212529;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+/* Menu Links */
+.nav-pills .nav-link {
+    color: #adb5bd;
+    margin-bottom: 5px;
+    cursor: pointer;
+}
+.nav-pills .nav-link:hover {
+    color: #fff;
+    background-color: rgba(255,255,255,0.1);
+}
+.nav-pills .nav-link.active {
+    background-color: #0d6efd;
+    color: white;
+}
+
+/* Phần bên phải */
+.main-wrapper {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: #f8f9fa;
+}
+
+/* Header & Footer cố định */
+.sticky-header, .sticky-footer {
+    flex-shrink: 0;
+}
+
+/* Nội dung cuộn */
+.scrollable-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+}

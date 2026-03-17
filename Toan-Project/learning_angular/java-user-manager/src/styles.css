@@ -1,0 +1,9 @@
+/* src/styles.css */
+
+/* Reset chiều cao */
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden; /* Quan trọng: Tắt thanh cuộn trình duyệt */
+    font-family: 'Segoe UI', sans-serif;
+}

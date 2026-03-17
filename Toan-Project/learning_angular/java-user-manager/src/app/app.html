@@ -1,0 +1,65 @@
+<nav class="sidebar p-3 text-white">
+    <a routerLink="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+        <i class="bi bi-shield-check fs-3 me-2 text-primary"></i>
+        <span class="fs-4 fw-bold">AdminPro</span>
+    </a>
+    <hr>
+    
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+                <i class="bi bi-speedometer2 me-2"></i> Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a routerLink="/user" routerLinkActive="active" 
+               [routerLinkActiveOptions]="{exact: true}" class="nav-link">
+                <i class="bi bi-people-fill me-2"></i> User List
+            </a>
+        </li>
+        <li class="nav-item">
+            <a routerLink="/user/create" routerLinkActive="active" class="nav-link">
+                <i class="bi bi-person-plus-fill me-2"></i> Create User
+            </a>
+        </li>
+    </ul>
+    <hr>
+
+    <div class="dropdown">
+        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" 
+           id="dropdownUser1" 
+           data-bs-toggle="dropdown" 
+           aria-expanded="false">
+            <img src="https://github.com/mdo.png" alt="" width="32" height="32" class="rounded-circle me-2">
+            <strong>Admin User</strong>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+            <li><a class="dropdown-item" href="#">Profile</a></li>
+            <li><a class="dropdown-item" href="#">Sign out</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <header class="sticky-header navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm px-4">
+        <div class="container-fluid">
+            <span class="navbar-text ms-auto text-muted small">
+                <i class="bi bi-clock me-1"></i> Quản lý hệ thống v2.0
+            </span>
+        </div>
+    </header>
+
+    <main class="scrollable-content">
+        <div class="card border-0 shadow-sm rounded-3 bg-white" style="min-height: 100%;">
+            <div class="card-body p-4">
+                <router-outlet></router-outlet>
+            </div>
+        </div>
+    </main>
+
+    <footer class="sticky-footer py-3 bg-white border-top text-center text-muted small">
+        <div class="container">
+            © 2026 User Management System.
+        </div>
+    </footer>
+</div>

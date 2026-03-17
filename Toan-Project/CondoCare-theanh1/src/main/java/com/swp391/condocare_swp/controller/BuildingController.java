@@ -1,0 +1,117 @@
+package com.swp391.condocare_swp.controller;
+
+import com.swp391.condocare_swp.entity.Building;
+import com.swp391.condocare_swp.service.BuildingService;
+import com.swp391.condocare_swp.service.StaffService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/dashboard")
+@RequiredArgsConstructor
+public class BuildingController {
+
+    private final BuildingService buildingService;
+    private final StaffService staffService;
+
+    // 1. Danh sách Tòa nhà (READ)
+    @GetMapping("/buildings")
+    public String showBuildingList(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "pageNo", defaultValue = "1") int pageNo,
+            Model model) {
+
+        int pageSize = 5; // Yêu cầu của bạn: 5 record / 1 trang
+
+        // Gọi Service lấy dữ liệu trang hiện tại
+        Page<Building> page = buildingService.getBuildingsPaginated(keyword, pageNo, pageSize);
+
+        // Đưa dữ liệu ra View
+        model.addAttribute("buildings", page.getContent()); // Lấy danh sách 5 tòa nhà
+        model.addAttribute("currentPage", pageNo);          // Trang hiện tại
+        model.addAttribute("totalPages", page.getTotalPages()); // Tổng số trang
+        model.addAttribute("totalItems", page.getTotalElements()); // Tổng số dòng dữ liệu
+        model.addAttribute("keyword", keyword);             // Giữ lại từ khóa tìm kiếm
+
+        return "building-list";
+    }
+
+    // 2. Xem chi tiết (READ)
+    @GetMapping("/buildings/view/{id}")
+    public String viewBuilding(@PathVariable("id") String id, Model model) {
+        Building building = buildingService.getBuildingById(id);
+        if (building == null) return "redirect:/dashboard/buildings";
+
+        model.addAttribute("building", building);
+        return "building-view";
+    }
+
+    // 3. Form Thêm mới (CREATE)
+    @GetMapping("/buildings/add")
+    public String showAddForm(Model model) {
+        model.addAttribute("building", new Building());
+        model.addAttribute("managers", staffService.getAllStaffs());
+        model.addAttribute("isEdit", false); // Đánh dấu đây là THÊM MỚI
+        return "building-form";
+    }
+
+    // 4. Form Chỉnh sửa (UPDATE)
+    @GetMapping("/buildings/edit/{id}")
+    public String showEditForm(@PathVariable("id") String id, Model model) {
+        Building building = buildingService.getBuildingById(id);
+        if (building == null) return "redirect:/dashboard/buildings";
+
+        model.addAttribute("building", building);
+        model.addAttribute("managers", staffService.getAllStaffs());
+        model.addAttribute("isEdit", true); // Đánh dấu đây là CHỈNH SỬA
+        return "building-form";
+    }
+
+    // 5. Lưu thông tin (Xử lý chống ghi đè)
+    @PostMapping("/buildings/save")
+    public String saveBuilding(@ModelAttribute("building") Building building,
+                               @RequestParam(value = "isEdit", defaultValue = "false") boolean isEdit,
+                               Model model, // Thêm Model để đẩy lỗi ra form
+                               RedirectAttributes redirectAttributes) {
+        try {
+            if (!isEdit) {
+                // NẾU LÀ THÊM MỚI: Kiểm tra xem ID đã tồn tại trong DB chưa
+                if (buildingService.getBuildingById(building.getId()) != null) {
+                    // Nếu trùng ID, trả lại form, hiển thị lỗi và giữ nguyên dữ liệu user vừa nhập
+                    model.addAttribute("errorMessage", "Thêm thất bại! Tòa nhà với ID '" + building.getId() + "' đã tồn tại.");
+                    model.addAttribute("managers", staffService.getAllStaffs());
+                    model.addAttribute("isEdit", false);
+                    return "building-form";
+                }
+
+                // Nếu an toàn, tiến hành lưu
+                buildingService.saveBuilding(building);
+                redirectAttributes.addFlashAttribute("successMessage", "Thêm mới Tòa nhà thành công!");
+            } else {
+                // NẾU LÀ CHỈNH SỬA: Cho phép ghi đè bình thường
+                buildingService.saveBuilding(building);
+                redirectAttributes.addFlashAttribute("successMessage", "Cập nhật Tòa nhà thành công!");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Lưu thất bại! Vui lòng kiểm tra lại dữ liệu.");
+        }
+        return "redirect:/dashboard/buildings";
+    }
+
+    // 6. Chuyển đổi trạng thái (Khóa <-> Kích hoạt)
+    @GetMapping("/buildings/toggle-status/{id}")
+    public String toggleBuildingStatus(@PathVariable("id") String id,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            buildingService.toggleBuildingStatus(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Cập nhật trạng thái Tòa nhà thành công!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Cập nhật trạng thái thất bại!");
+        }
+        return "redirect:/dashboard/buildings";
+    }
+}
